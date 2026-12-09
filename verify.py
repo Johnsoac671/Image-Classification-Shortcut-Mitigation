@@ -1,8 +1,9 @@
 import numpy as np
+from transformers import CLIPModel, CLIPProcessor
 
-from config import CONTROLS, EMBEDDINGS, LABELS, MODELS, PHRASES
+from config import CLIP_NAME, CONTROLS, EMBEDDINGS, LABELS, MODELS, PHRASES
 from data import ShortcutDataset
-from tag import clip_tags, load_clip, median_split
+from tag import clip_tags, median_split
 
 
 def report(name, half, ds, correct):
@@ -19,7 +20,7 @@ if __name__ == "__main__":
     ds = ShortcutDataset("test")
     correct = np.load(f"{MODELS}preds_test.npy") == ds.y
     img = np.load(f"{EMBEDDINGS}clip_test.npy")
-    model, processor = load_clip()
+    model, processor = CLIPModel.from_pretrained(CLIP_NAME).cuda().eval(), CLIPProcessor.from_pretrained(CLIP_NAME)
 
     report("discovered attribute", clip_tags(img, ds.y, model, processor, PHRASES), ds, correct)
 
